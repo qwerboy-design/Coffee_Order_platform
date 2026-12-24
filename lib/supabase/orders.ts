@@ -58,6 +58,16 @@ export async function createOrder(orderData: CreateOrderRequest): Promise<Order>
       }
     }
 
+    // 金額一律以資料庫單價計算，不採用前端送來的數字
+    let totalAmount = 0;
+    for (const item of orderData.order_items) {
+      const product = await getProductById(item.product_id);
+      if (!product) {
+        throw new Error(`找不到商品：${item.product_id}`);
+      }
+      totalAmount += product.price * item.quantity;
+    }
+
     // 3. 生成訂單編號
     const orderId = await generateOrderId();
 
@@ -70,9 +80,9 @@ export async function createOrder(orderData: CreateOrderRequest): Promise<Order>
       customer_email: orderData.customer_email,
       pickup_method: orderData.pickup_method,
       payment_method: orderData.payment_method,
-      total_amount: orderData.total_amount,
-      discount_amount: orderData.discount_amount || 0,
-      final_amount: orderData.final_amount,
+      total_amount: totalAmount,
+      discount_amount: 0,
+      final_amount: totalAmount,
       status: 'pending',
       notes: orderData.notes || null,
     };

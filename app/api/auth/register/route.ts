@@ -154,7 +154,6 @@ export async function POST(request: NextRequest) {
       console.log('Creating OTP for customer:', {
         customerId: customer.id,
         email: customer.email,
-        otpCode
       });
       
       const otpToken = await createOTPToken(customer.email, otpCode);

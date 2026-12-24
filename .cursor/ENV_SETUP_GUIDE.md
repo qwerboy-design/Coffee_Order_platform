@@ -148,12 +148,12 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 **範例輸出**:
 ```
-Kx7+9vZ2mN4pQ8wR3tY6uA5bC1dE0fG2hI3jK4lM5nO6=
+<generate-your-own-secret>
 ```
 
 **設定**:
 ```env
-JWT_SECRET=Kx7+9vZ2mN4pQ8wR3tY6uA5bC1dE0fG2hI3jK4lM5nO6=
+JWT_SECRET=<generate-your-own-secret>
 ```
 
 **注意事項**:
@@ -210,7 +210,7 @@ NODE_ENV=production
 | `SUPABASE_SERVICE_ROLE_KEY` | `eyJhbG...` | Production, Preview, Development |
 | `RESEND_API_KEY` | `re_xxx...` | Production, Preview, Development |
 | `RESEND_FROM_EMAIL` | `noreply@yourdomain.com` | Production, Preview, Development |
-| `JWT_SECRET` | `Kx7+9v...` | Production, Preview, Development |
+| `JWT_SECRET` | `<generate-your-own-secret>` | Production, Preview, Development |
 | `NEXT_PUBLIC_APP_URL` | `https://your-app.vercel.app` | Production |
 
 4. 點擊 `Save`

@@ -1,5 +1,9 @@
 import { supabase, supabaseAdmin, TABLES } from './client';
+import { randomUUID } from 'crypto';
 import type { Customer, CreateCustomerRequest, AuthProvider } from '@/types/customer';
+
+/** 沒有電話的客戶使用的代用值前綴，不對外顯示 */
+const NO_PHONE_PREFIX = 'g-';
 
 /**
  * 根據電話號碼查詢客戶
@@ -77,44 +81,20 @@ export async function createOrUpdateCustomer(data: CreateCustomerRequest): Promi
       phone: data.phone,
     });
     
-    // 先查詢是否已存在（根據電話）
-    const existing = await getCustomerByPhone(data.phone);
-    console.log('[createOrUpdateCustomer] Existing customer by phone:', existing?.id || 'none');
+    // 呼叫端可能未登入，因此只沿用既有客戶，絕不覆寫其 Email 或姓名
+    const phone = data.phone.trim();
+    const existing =
+      (phone ? await getCustomerByPhone(phone) : null) ?? (await findCustomerByEmail(data.email));
 
     if (existing) {
-      // 更新現有客戶
-      console.log('[createOrUpdateCustomer] Updating existing customer:', existing.id);
-      const { data: updated, error } = await supabaseAdmin
-        .from(TABLES.CUSTOMERS)
-        .update({
-          name: data.name,
-          email: data.email.toLowerCase().trim(),
-        })
-        .eq('id', existing.id)
-        .select()
-        .single();
-
-      if (error) {
-        console.error('[createOrUpdateCustomer] Update error:', {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-        });
-        throw error;
-      }
-      
-      console.log('[createOrUpdateCustomer] Updated customer:', {
-        id: updated.id,
-        email: updated.email,
-      });
-      return mapCustomerRecord(updated);
+      return existing;
     } else {
       // 建立新客戶
       console.log('[createOrUpdateCustomer] Creating new customer');
       const insertData = {
         name: data.name,
-        phone: data.phone,
+        // phone 欄位為 NOT NULL UNIQUE，沒有電話時（Google 登入）使用唯一的代用值
+        phone: phone || `${NO_PHONE_PREFIX}${randomUUID().replace(/-/g, '').slice(0, 16)}`,
         email: data.email.toLowerCase().trim(),
         auth_provider: (data.auth_provider as AuthProvider) || 'otp',
       };
@@ -409,7 +389,7 @@ function mapCustomerRecord(record: any): Customer {
   return {
     id: record.id,
     name: record.name,
-    phone: record.phone,
+    phone: String(record.phone ?? '').startsWith(NO_PHONE_PREFIX) ? '' : record.phone,
     email: record.email,
     password_hash: record.password_hash || undefined,
     auth_provider: record.auth_provider as AuthProvider || undefined,

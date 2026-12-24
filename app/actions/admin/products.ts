@@ -2,7 +2,7 @@
 
 import { supabaseAdmin } from '@/lib/supabase/client';
 import { CreateProductInput, ProductOption, ProductVariant } from '@/types/admin-product';
-import { getSession } from '@/lib/auth/session';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 import { revalidatePath, revalidateTag } from 'next/cache';
 
 export interface ActionResponse<T = any> {
@@ -12,8 +12,8 @@ export interface ActionResponse<T = any> {
 }
 
 export async function createProduct(input: CreateProductInput): Promise<ActionResponse> {
-    const session = await getSession();
-    if (!session) {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
         return { success: false, error: 'Unauthorized' };
     }
 
@@ -132,8 +132,8 @@ export async function createProduct(input: CreateProductInput): Promise<ActionRe
 }
 
 export async function deleteProduct(id: string): Promise<ActionResponse> {
-    const session = await getSession();
-    if (!session) return { success: false, error: 'Unauthorized' };
+    const admin = await getCurrentAdmin();
+    if (!admin) return { success: false, error: 'Unauthorized' };
 
     const { error } = await supabaseAdmin.from('products').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
@@ -144,8 +144,8 @@ export async function deleteProduct(id: string): Promise<ActionResponse> {
 }
 
 export async function updateProduct(id: string, input: CreateProductInput): Promise<ActionResponse> {
-    const session = await getSession();
-    if (!session) return { success: false, error: 'Unauthorized' };
+    const admin = await getCurrentAdmin();
+    if (!admin) return { success: false, error: 'Unauthorized' };
 
     // 1. Update Product Basic Info
     const { error: productError } = await supabaseAdmin

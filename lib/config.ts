@@ -22,9 +22,7 @@ const envSchema = z.object({
  * 驗證環境變數
  * 構建時允許環境變數為空，運行時再檢查
  */
-const isBuildTime =
-  process.env.NEXT_PHASE === 'phase-production-build' ||
-  (process.env.NODE_ENV === 'production' && !process.env.VERCEL && !process.env.VERCEL_ENV);
+const isBuildTime = process.env.NEXT_PHASE === 'phase-production-build';
 
 let env: z.infer<typeof envSchema>;
 

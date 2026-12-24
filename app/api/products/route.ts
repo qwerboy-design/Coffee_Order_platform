@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 import { getProducts, createProduct } from '@/lib/supabase/products';
 import { createProductSchema } from '@/lib/validation/schemas';
 
@@ -30,6 +31,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
+    }
+
     const body = await request.json();
     const validatedData = createProductSchema.parse(body);
 

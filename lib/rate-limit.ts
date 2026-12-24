@@ -20,6 +20,7 @@ const RATE_LIMITS = {
   EMAIL_OTP_REQUEST: { max: 1, window: 2 * 60 * 1000 }, // 120 秒
 
   // 單一 IP 的 OTP 驗證：每分鐘最多 10 次嘗試
+  EMAIL_OTP_VERIFY: { max: 5, window: 10 * 60 * 1000 }, // 10 分鐘
   IP_OTP_VERIFY: { max: 10, window: 60 * 1000 }, // 60 秒
 } as const;
 

@@ -1,6 +1,15 @@
 import { Resend } from 'resend';
 import { config } from '@/lib/config';
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const resend = new Resend(config.resend.apiKey);
 
 /**
@@ -73,7 +82,7 @@ export async function sendOrderEmailToBuyer(order: any): Promise<void> {
   try {
     const orderItemsHtml = order.order_items.map((item: any) => `
       <tr>
-        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${item.product_name}</td>
+        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${escapeHtml(item.product_name)}</td>
         <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.quantity}</td>
         <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.grind_option === 'none' ? '不研磨' : item.grind_option === 'hand_drip' ? '手沖' : '義式'}</td>
         <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">NT$ ${item.unit_price.toLocaleString()}</td>
@@ -110,9 +119,9 @@ export async function sendOrderEmailToBuyer(order: any): Promise<void> {
                 <p style="font-size: 20px; font-weight: bold; color: #1f2937; margin: 10px 0;">${order.order_id}</p>
                 
                 <h3 style="color: #f59e0b; margin-top: 20px;">客戶資訊</h3>
-                <p style="margin: 5px 0; color: #4b5563;">姓名: ${order.customer_name}</p>
-                <p style="margin: 5px 0; color: #4b5563;">電話: ${order.customer_phone}</p>
-                <p style="margin: 5px 0; color: #4b5563;">Email: ${order.customer_email}</p>
+                <p style="margin: 5px 0; color: #4b5563;">姓名: ${escapeHtml(order.customer_name)}</p>
+                <p style="margin: 5px 0; color: #4b5563;">電話: ${escapeHtml(order.customer_phone)}</p>
+                <p style="margin: 5px 0; color: #4b5563;">Email: ${escapeHtml(order.customer_email)}</p>
                 
                 <h3 style="color: #f59e0b; margin-top: 20px;">取貨與付款方式</h3>
                 <p style="margin: 5px 0; color: #4b5563;">取貨方式: ${order.pickup_method === 'self_pickup' ? '自取' : '宅配'}</p>
@@ -155,7 +164,7 @@ export async function sendOrderEmailToBuyer(order: any): Promise<void> {
               ${order.notes ? `
               <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px;">
                 <h4 style="color: #92400e; margin-top: 0;">備註</h4>
-                <p style="color: #92400e; margin: 0;">${order.notes}</p>
+                <p style="color: #92400e; margin: 0;">${escapeHtml(order.notes)}</p>
               </div>
               ` : ''}
               
@@ -188,7 +197,7 @@ export async function sendOrderEmailToSeller(order: any): Promise<void> {
   try {
     const orderItemsHtml = order.order_items.map((item: any) => `
       <tr>
-        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${item.product_name}</td>
+        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${escapeHtml(item.product_name)}</td>
         <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.quantity}</td>
         <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.grind_option === 'none' ? '不研磨' : item.grind_option === 'hand_drip' ? '手沖' : '義式'}</td>
         <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">NT$ ${item.unit_price.toLocaleString()}</td>
@@ -225,9 +234,9 @@ export async function sendOrderEmailToSeller(order: any): Promise<void> {
                 <p style="font-size: 20px; font-weight: bold; color: #1f2937; margin: 10px 0;">${order.order_id}</p>
                 
                 <h3 style="color: #10b981; margin-top: 20px;">客戶資訊</h3>
-                <p style="margin: 5px 0; color: #4b5563;">姓名: ${order.customer_name}</p>
-                <p style="margin: 5px 0; color: #4b5563;">電話: ${order.customer_phone}</p>
-                <p style="margin: 5px 0; color: #4b5563;">Email: ${order.customer_email}</p>
+                <p style="margin: 5px 0; color: #4b5563;">姓名: ${escapeHtml(order.customer_name)}</p>
+                <p style="margin: 5px 0; color: #4b5563;">電話: ${escapeHtml(order.customer_phone)}</p>
+                <p style="margin: 5px 0; color: #4b5563;">Email: ${escapeHtml(order.customer_email)}</p>
                 
                 <h3 style="color: #10b981; margin-top: 20px;">取貨與付款方式</h3>
                 <p style="margin: 5px 0; color: #4b5563;">取貨方式: ${order.pickup_method === 'self_pickup' ? '自取' : '宅配'}</p>
@@ -273,7 +282,7 @@ export async function sendOrderEmailToSeller(order: any): Promise<void> {
               ${order.notes ? `
               <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px;">
                 <h4 style="color: #92400e; margin-top: 0;">客戶備註</h4>
-                <p style="color: #92400e; margin: 0;">${order.notes}</p>
+                <p style="color: #92400e; margin: 0;">${escapeHtml(order.notes)}</p>
               </div>
               ` : ''}
               

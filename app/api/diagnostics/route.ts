@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 import { supabaseAdmin, TABLES } from '@/lib/supabase/client';
 
 // 標記為動態路由，避免構建時預渲染（需要運行時環境變數）
@@ -121,6 +122,11 @@ async function testSupabaseAdmin() {
 
 export async function GET() {
   try {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
+    }
+
     // 1. 檢查環境變數
     const envCheck = checkEnvVariables();
     

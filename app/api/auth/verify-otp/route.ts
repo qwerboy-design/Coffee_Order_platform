@@ -3,7 +3,7 @@ import { verifyOTPSchema } from '@/lib/validation/schemas';
 import { verifyOTPCode as verifyOTPToken } from '@/lib/supabase/otp';
 import { findCustomerByEmail } from '@/lib/supabase/customers';
 import { createSession } from '@/lib/auth/session';
-import { checkIPRateLimit, getClientIP } from '@/lib/rate-limit';
+import { checkIPRateLimit, checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { createErrorResponse, createSuccessResponse, AuthErrorCode } from '@/lib/errors';
 
 /**
@@ -27,7 +27,16 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. 驗證 OTP
-    console.log('Verifying OTP:', { email, otp_code });
+    // 同一 Email 的嘗試次數限制（10 分鐘 5 次），避免換 IP 猜驗證碼
+    const emailLimit = checkRateLimit(email.toLowerCase().trim(), 'EMAIL_OTP_VERIFY');
+    if (!emailLimit.allowed) {
+      return NextResponse.json(
+        createErrorResponse(AuthErrorCode.RATE_LIMIT_EXCEEDED, '驗證次數過於頻繁，請稍後再試'),
+        { status: 429 }
+      );
+    }
+
+    console.log('Verifying OTP:', { email });
     const verifyResult = await verifyOTPToken(email, otp_code);
 
     if (!verifyResult.success) {
@@ -124,7 +133,7 @@ export async function POST(request: NextRequest) {
     });
 
     // 4. 建立 Session
-    await createSession(customer.id, customer.email, clientIP);
+    await createSession(customer.id, customer.email, clientIP, true);
 
     // 5. 回傳成功
     return NextResponse.json(

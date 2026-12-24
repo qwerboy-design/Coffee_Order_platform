@@ -14,9 +14,11 @@ export interface SessionPayload {
   sessionId: string;
   email: string;
   ipAddress?: string;
+  /** 登入時已證明擁有此 Email（OTP 或 Google） */
+  emailProven?: boolean;
   iat?: number;
   exp?: number;
-  [key: string]: string | number | undefined; // 添加索引簽名以符合 JWTPayload
+  [key: string]: string | number | boolean | undefined; // 添加索引簽名以符合 JWTPayload
 }
 
 /**
@@ -29,7 +31,8 @@ export interface SessionPayload {
 export async function createSession(
   userId: string,
   email: string,
-  ipAddress?: string
+  ipAddress?: string,
+  emailProven = false
 ): Promise<string> {
   const sessionId = randomUUID();
   const secret = new TextEncoder().encode(config.jwt.secret);
@@ -38,6 +41,7 @@ export async function createSession(
     userId,
     sessionId,
     email,
+    emailProven,
     ...(ipAddress && { ipAddress }),
   } as SessionPayload)
     .setProtectedHeader({ alg: 'HS256' })
