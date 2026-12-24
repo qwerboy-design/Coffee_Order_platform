@@ -3,7 +3,7 @@ import { validateSession } from '@/lib/auth/session';
 import { updateCustomerProfile } from '@/lib/supabase/customers';
 import { updateProfileSchema } from '@/lib/validation/schemas';
 import { createErrorResponse, createSuccessResponse, AuthErrorCode } from '@/lib/errors';
-import { findCustomerByEmail } from '@/lib/supabase/customers';
+import { getCustomerById } from '@/lib/supabase/customers';
 
 /**
  * PATCH /api/customers/profile
@@ -45,16 +45,21 @@ export async function PATCH(request: NextRequest) {
 
     const updateData = validationResult.data;
 
-    // 如果更新 email，檢查是否已被其他用戶使用
-    if (updateData.email) {
-      const existingCustomer = await findCustomerByEmail(updateData.email);
-      if (existingCustomer && existingCustomer.id !== session.userId) {
-        return NextResponse.json(
-          createErrorResponse(AuthErrorCode.VALIDATION_ERROR, '此 Email 已被其他用戶使用'),
-          { status: 400 }
-        );
-      }
+    // 變更 Email 必須先驗證新信箱；在該流程完成前不接受變更，避免帳號被接管
+    const currentCustomer = await getCustomerById(session.userId);
+    if (!currentCustomer) {
+      return NextResponse.json(
+        createErrorResponse(AuthErrorCode.NOT_FOUND, '用戶不存在'),
+        { status: 404 }
+      );
     }
+    if (updateData.email && updateData.email.toLowerCase().trim() !== currentCustomer.email.toLowerCase()) {
+      return NextResponse.json(
+        createErrorResponse(AuthErrorCode.VALIDATION_ERROR, '目前無法變更 Email，請聯絡客服'),
+        { status: 400 }
+      );
+    }
+    delete updateData.email;
 
     // 更新客戶資料
     const updatedCustomer = await updateCustomerProfile(session.userId, updateData);

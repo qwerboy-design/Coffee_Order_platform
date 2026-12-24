@@ -37,7 +37,7 @@ https://vercel.com/dashboard
 
 ```
 Name: NEXT_PUBLIC_GOOGLE_CLIENT_ID
-Value: 812698310992-crs14l6dlcqo640b31ts7nskoof5biar.apps.googleusercontent.com
+Value: <your-client-id>.apps.googleusercontent.com
 Environment: ✅ Production ✅ Preview ✅ Development
 ```
 
@@ -45,7 +45,7 @@ Environment: ✅ Production ✅ Preview ✅ Development
 
 ```
 Name: GOOGLE_CLIENT_SECRET
-Value: GOCSPX-ZKqKYAB5z_xHvSXUByWQNze
+Value: <your-google-client-secret>
 Environment: ✅ Production ✅ Preview ✅ Development
 ```
 

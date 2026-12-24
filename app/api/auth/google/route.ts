@@ -56,9 +56,9 @@ export async function POST(request: NextRequest) {
     // 2. 取得用戶資訊
     const { sub, email, name, email_verified } = payload;
 
-    if (!email) {
+    if (!email || email_verified !== true) {
       return NextResponse.json(
-        createErrorResponse(AuthErrorCode.VALIDATION_ERROR, 'Google 未提供 Email'),
+        createErrorResponse(AuthErrorCode.VALIDATION_ERROR, 'Google 未提供已驗證的 Email'),
         { status: 400 }
       );
     }
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
 
     // 4. 建立 Session
     const clientIP = getClientIP(request);
-    await createSession(customer.id, customer.email, clientIP);
+    await createSession(customer.id, customer.email, clientIP, true);
 
     // 5. 回傳成功
     return NextResponse.json(

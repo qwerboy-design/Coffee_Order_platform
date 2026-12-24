@@ -1,7 +1,7 @@
 'use server';
 
 import { supabaseAdmin } from '@/lib/supabase/client';
-import { getSession } from '@/lib/auth/session';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 import { randomUUID } from 'crypto';
 
 interface UploadResult {
@@ -13,10 +13,10 @@ interface UploadResult {
 export async function uploadImage(formData: FormData): Promise<UploadResult> {
   try {
     // 驗證用戶權限
-    const session = await getSession();
-    if (!session) {
-      console.error('[Upload] Unauthorized: No session found');
-      return { success: false, error: '未授權：請先登入' };
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      console.error('[Upload] Unauthorized: admin required');
+      return { success: false, error: '需要管理員權限' };
     }
 
     // 獲取檔案
@@ -36,10 +36,10 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
     // 驗證檔案類型（手機相機/相簿可能回傳空 type，改以副檔名判斷）
     const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic'];
     const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'];
-    const hasValidMime = file.type && (file.type.startsWith('image/') || allowedMimes.includes(file.type));
+    const hasValidMime = allowedMimes.includes(file.type);
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     const hasValidExt = allowedExtensions.includes(ext);
-    if (!hasValidMime && !hasValidExt) {
+    if (!hasValidExt || (file.type && !hasValidMime)) {
       console.error('[Upload] Invalid file type:', file.type, 'name:', file.name);
       return { success: false, error: '無效的檔案類型，僅支援圖片格式（PNG、JPG、GIF、WebP、HEIC）' };
     }
@@ -61,7 +61,7 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
       jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
       gif: 'image/gif', webp: 'image/webp', heic: 'image/heic',
     };
-    const contentType = (file.type && file.type.startsWith('image/')) ? file.type : (mimeMap[fileExt] || 'image/jpeg');
+    const contentType = mimeMap[fileExt] || 'image/jpeg';
 
     console.log('[Upload] Uploading to path:', filePath);
 

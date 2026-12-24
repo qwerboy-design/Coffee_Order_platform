@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/client';
-import { getSession } from '@/lib/auth/session';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 
 export async function GET() {
     try {
         // 驗證管理員權限
-        const session = await getSession();
-        if (!session) {
+        const admin = await getCurrentAdmin();
+        if (!admin) {
             return NextResponse.json(
                 { success: false, error: '未授權' },
                 { status: 401 }
@@ -26,8 +26,7 @@ export async function GET() {
             details: {
                 SUPABASE_URL: !!process.env.NEXT_PUBLIC_SUPABASE_URL,
                 SUPABASE_ANON_KEY: !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
-                SUPABASE_SERVICE_ROLE_KEY: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
-                serviceRoleKeyPrefix: process.env.SUPABASE_SERVICE_ROLE_KEY?.substring(0, 15) + '...'
+                SUPABASE_SERVICE_ROLE_KEY: !!process.env.SUPABASE_SERVICE_ROLE_KEY
             }
         };
         results.checks.push(envCheck);

@@ -16,7 +16,8 @@ export interface AdminUser {
  */
 export async function getCurrentAdmin(): Promise<AdminUser | null> {
     const session = await getSession();
-    if (!session || !session.email) {
+    // 管理員以 Email 比對，因此只接受以 OTP 或 Google 登入（已證明擁有信箱）的 session
+    if (!session || !session.email || session.emailProven !== true) {
         return null;
     }
 

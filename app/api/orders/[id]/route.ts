@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 import { getOrderById, updateOrderStatus } from '@/lib/supabase/orders';
 import { updateOrderStatusSchema } from '@/lib/validation/schemas';
 import { triggerStatusUpdatedWebhook } from '@/lib/n8n/webhook';
@@ -8,6 +9,11 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
+    }
+
     const order = await getOrderById(params.id);
     
     if (!order) {
@@ -32,13 +38,18 @@ export async function PATCH(
   { params }: { params: { id: string } }
 ) {
   try {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
+    }
+
     const body = await request.json();
     const validatedData = updateOrderStatusSchema.parse(body);
 
     const order = await updateOrderStatus(
       params.id,
       validatedData.status,
-      validatedData.updated_by,
+      admin.email,
       validatedData.notes
     );
 
@@ -46,7 +57,7 @@ export async function PATCH(
     triggerStatusUpdatedWebhook({
       order_id: order.order_id,
       status: validatedData.status,
-      updated_by: validatedData.updated_by,
+      updated_by: admin.email,
       notes: validatedData.notes,
     }).catch((error) => {
       console.error('Webhook error (non-blocking):', error);

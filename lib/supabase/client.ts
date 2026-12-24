@@ -22,12 +22,10 @@ if (!supabaseServiceRoleKey) {
 
 // 驗證 service role key 格式
 if (!supabaseServiceRoleKey.startsWith('sb_secret_') && !supabaseServiceRoleKey.startsWith('eyJ')) {
-  console.error('[Supabase] SUPABASE_SERVICE_ROLE_KEY appears to be invalid format:', 
-    supabaseServiceRoleKey.substring(0, 10) + '...');
+  console.error('[Supabase] SUPABASE_SERVICE_ROLE_KEY appears to be invalid format');
 }
 
 console.log('[Supabase] Initializing with URL:', supabaseUrl);
-console.log('[Supabase] Service role key prefix:', supabaseServiceRoleKey.substring(0, 15) + '...');
 
 /**
  * Supabase 客戶端（用於前端和一般 API 操作）

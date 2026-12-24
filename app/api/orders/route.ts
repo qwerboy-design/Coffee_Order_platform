@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getCurrentAdmin } from '@/lib/auth/admin';
 import { createOrder, getOrders } from '@/lib/supabase/orders';
 import { createOrderSchema } from '@/lib/validation/schemas';
 import { sendOrderEmailToBuyer, sendOrderEmailToSeller } from '@/lib/email/resend';
@@ -12,6 +13,11 @@ import type { OrderItem } from '@/types/order';
 
 export async function GET(request: NextRequest) {
   try {
+    const admin = await getCurrentAdmin();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
+    }
+
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status') as string | undefined;
 
