@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import type { Order } from '@/types/order';
 import { formatCurrency, formatOrderStatus, formatDate, formatPickupMethod, formatPaymentMethod, formatGrindOption } from '@/lib/utils/format';
@@ -55,12 +56,12 @@ export default function OrderDetailPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">訂單詳情</h1>
-        <a
+        <Link
           href="/admin/orders"
           className="text-coffee-600 hover:text-coffee-700"
         >
           ← 返回訂單列表
-        </a>
+        </Link>
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">

@@ -2,6 +2,14 @@
 
 ## 近期更新摘要
 
+### 框架升級（資安修補）
+
+- **Next.js 14.2.35 → 16.5.3**、React 18 → 19，修補 `npm audit` 對 Next.js 列出的已知漏洞。
+- 動態路由的 `params` 改為 `await`；`middleware.ts` 依新版慣例更名為 `proxy.ts`，導向規則不變。
+- 後台商品動作改用 `updateTag('products')`，取代單一參數的 `revalidateTag`。
+- ESLint 8 → 9，設定檔改為 `eslint.config.mjs`；`npm run lint` 改為直接執行 ESLint。
+- 開發與建置改用 Turbopack，移除 webpack 專用的檔案監視設定。需要 Node.js 20.9 以上。
+
 ### 商品與前台
 
 - **商品分類（商品選項）**：後台新增商品時必選「商品選項」，預設四類：食品、3C、器具、咖啡豆（migration 011）。前台商品卡顯示分類標籤。

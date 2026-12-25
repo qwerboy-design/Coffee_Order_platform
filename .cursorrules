@@ -1,7 +1,7 @@
 # Next.js App Router 最佳實踐與 Token 優化規則
 
 ## 專案規範
-- 框架：Next.js 14/15+ (App Router)
+- 框架：Next.js 16 (App Router)
 - 樣式：Tailwind CSS (使用 Utility Classes)
 - 語言：TypeScript (嚴格模式)
 - 元件：預設使用 Server Components，僅在需要 Hooks (useState, useEffect) 時使用 'use client'。

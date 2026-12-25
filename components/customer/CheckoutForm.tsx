@@ -8,6 +8,7 @@ import { useCart } from '@/hooks/useCart';
 import { formatCurrency, formatGrindOption } from '@/lib/utils/format';
 import type { CreateOrderRequest } from '@/types/order';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function CheckoutForm() {
   const { items, getTotal, clearCart } = useCart();
@@ -121,12 +122,12 @@ export default function CheckoutForm() {
     return (
       <div className="text-center py-12">
         <p className="text-gray-600 mb-4">購物車是空的</p>
-        <a
+        <Link
           href="/"
           className="inline-block bg-button-500 text-white px-6 py-2 rounded-md hover:bg-button-600"
         >
           繼續購物
-        </a>
+        </Link>
       </div>
     );
   }

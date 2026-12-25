@@ -17,7 +17,7 @@
 
 ## 技術棧
 
-- **前端框架**: Next.js 14 (App Router)
+- **前端框架**: Next.js 16 (App Router)
 - **資料庫**: Supabase (PostgreSQL)
 - **認證系統**: JWT Session + Google OAuth 2.0
 - **Email 服務**: Resend（OTP 驗證碼發送）

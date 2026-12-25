@@ -6,15 +6,16 @@ import { triggerStatusUpdatedWebhook } from '@/lib/n8n/webhook';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const admin = await getCurrentAdmin();
     if (!admin) {
       return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
     }
 
-    const order = await getOrderById(params.id);
+    const order = await getOrderById(id);
     
     if (!order) {
       return NextResponse.json(
@@ -35,9 +36,10 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const admin = await getCurrentAdmin();
     if (!admin) {
       return NextResponse.json({ success: false, error: '需要管理員權限' }, { status: 403 });
@@ -47,7 +49,7 @@ export async function PATCH(
     const validatedData = updateOrderStatusSchema.parse(body);
 
     const order = await updateOrderStatus(
-      params.id,
+      id,
       validatedData.status,
       admin.email,
       validatedData.notes
