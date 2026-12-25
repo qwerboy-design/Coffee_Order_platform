@@ -10,10 +10,10 @@ const protectedRoutes = ['/profile', '/orders', '/settings', '/admin'];
 const authRoutes = ['/login', '/register'];
 
 /**
- * Middleware 函數
+ * Proxy 函數（Next.js 16 起由 middleware 更名）
  * 檢查需要保護的路由並驗證 Session
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 檢查是否為保護路由
@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
 }
 
 /**
- * Middleware 匹配配置
+ * Proxy 匹配配置
  * Next.js 要求使用 config 作為導出名稱
  */
 export const config = {

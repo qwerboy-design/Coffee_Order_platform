@@ -5,10 +5,11 @@ import { getOrderByOrderId } from '@/lib/supabase/orders';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { orderId: string } }
+  { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
-    const order = await getOrderByOrderId(params.orderId);
+    const { orderId } = await params;
+    const order = await getOrderByOrderId(orderId);
     
     if (!order) {
       return NextResponse.json(

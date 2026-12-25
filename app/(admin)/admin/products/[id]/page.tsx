@@ -4,13 +4,13 @@ import { getProductCategories } from '@/lib/supabase/categories';
 import ProductForm from '../_components/ProductForm';
 
 interface EditProductPageProps {
-    params: {
+    params: Promise<{
         id: string;
-    };
+    }>;
 }
 
 export default async function EditProductPage({ params }: EditProductPageProps) {
-    const { id } = params;
+    const { id } = await params;
 
     const { data: product, error } = await supabaseAdmin
         .from('products')
